@@ -1,0 +1,718 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<title>Life Tree</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE everyday: a calm daily ritual, gently playful
+   IDEA a bonsai on a floating island that you tend; it shows how you tend yourself
+   PICTURE the 3D tree and its island: grows with the streak, leans when life is lopsided, browns where a habit slips, blossoms and fruits on long streaks; night sky in dark mode
+   COLOUR sky blue ground, leaf green leads, bark brown supports, blossom pink and fruit gold as rewards, amber/rust for care
+   TYPE Fredoka (rounded display) + Nunito
+   LAYOUT laptop: island 60% left (full height), panel right; phone: title, island, stats, habits */
+:root{color-scheme:light dark;
+--sky:light-dark(#9fd3ee,#0b1830);--sky2:light-dark(#e9f6e4,#1d2f4a);
+--bg:light-dark(#f2f7ee,#0d1622);--card:light-dark(#ffffff,#152233);--soft:light-dark(#eaf3e6,#1b2c40);--line:light-dark(#d6e5d2,#28405a);
+--ink:light-dark(#1b2a20,#e8eef5);--muted:light-dark(#566a5c,#9fb1c4);
+--leaf:light-dark(#3c8c4b,#6fc57f);--bark:light-dark(#8a5a3c,#c99470);--gold:light-dark(#c8962a,#f2c14e);--pink:light-dark(#d9638c,#f39ab8);
+--warn:light-dark(#c2741f,#f0a850);--bad:light-dark(#9a4b2a,#e48c64)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);min-height:100%}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(120% 80% at 70% 10%,color-mix(in srgb,var(--sky2) 60%,transparent),transparent 60%),linear-gradient(var(--sky),var(--sky2))}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.title{position:absolute;left:max(4vw,16px,env(safe-area-inset-left,0px));top:calc(22px + env(safe-area-inset-top,0px));z-index:2;pointer-events:none}
+h1{font:600 clamp(36px,4.6vw,56px)/1.02 Fredoka,Nunito,sans-serif;letter-spacing:-.02em;margin:0}
+.title p{margin:6px 0 0;color:var(--muted);max-width:27ch;font-weight:600}
+.daychip{display:inline-block;margin-top:12px;font:600 14px Nunito,sans-serif;background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.tag{position:absolute;z-index:2;transform:translate(-50%,-140%);font:700 13px/1 Nunito,sans-serif;background:var(--card);color:var(--ink);padding:6px 10px 6px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;cursor:pointer;display:flex;gap:6px;align-items:center;box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
+.tag i{width:9px;height:9px;border-radius:50%}
+.tag:hover{border-color:var(--ink)}
+.tag.habit{font-size:11.5px;padding:4px 8px 4px 6px;background:color-mix(in srgb,var(--card) 88%,transparent);transform:translate(-50%,-120%);font-weight:700;z-index:1}
+.tag.area-tag{z-index:3}
+.names{position:absolute;left:max(4vw,16px);bottom:12px;z-index:3;font:700 13px Nunito,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+.habit.flash{box-shadow:0 0 0 3px var(--gold)}
+.tag.friend{background:var(--leaf);color:#fff;border-color:transparent}
+.fell{position:absolute;left:50%;top:24%;transform:translateX(-50%);z-index:3;font:600 clamp(20px,2.6vw,28px)/1.2 Fredoka,sans-serif;background:var(--card);color:var(--bad);border:1.5px solid var(--bad);padding:10px 18px;border-radius:999px;white-space:nowrap}
+.toast{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);z-index:3;font:600 16px Fredoka,sans-serif;background:var(--leaf);color:#fff;padding:9px 16px;border-radius:999px;max-width:90%;text-align:center;transition:opacity .4s}
+.hint{position:absolute;right:16px;bottom:12px;z-index:2;font-size:13px;color:var(--muted);font-weight:600}
+.panel{padding:calc(24px + env(safe-area-inset-top,0px)) max(4vw,16px,env(safe-area-inset-right,0px)) 40px 26px;display:grid;gap:18px;align-content:start}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 8px}
+.stat b{display:block;font:600 30px/1.1 Fredoka,sans-serif;white-space:nowrap}
+.stat span{font-size:13px;color:var(--muted);font-weight:600}
+.spark{display:block;width:100%;height:30px;margin-top:6px}
+.verdict{margin:0;font-weight:700;font-size:17px}
+h2{font:600 22px/1.2 Fredoka,sans-serif;margin:4px 0 0}
+.list{display:grid;gap:22px}
+.area{display:grid;gap:10px;border-radius:18px;transition:box-shadow .3s}
+.area.flash{box-shadow:0 0 0 3px var(--gold)}
+.area-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.area-head h3{font:600 21px/1.2 Fredoka,sans-serif;margin:0;display:flex;gap:8px;align-items:center}
+.area-head h3 i{width:12px;height:12px;border-radius:50%}
+.area-head .del{padding:4px 8px}
+form.sub input{background:var(--soft)}
+.habit{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;transition:box-shadow .3s}
+.habit.flash{box-shadow:0 0 0 3px var(--gold)}
+.ring{width:44px;height:44px;grid-row:1/3}
+.ring text{font:800 12px Nunito,sans-serif;fill:var(--ink)}
+.name{font-weight:800;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
+.badge.b{background:color-mix(in srgb,var(--pink) 18%,transparent);color:var(--pink)}
+.badge.f{background:color-mix(in srgb,var(--gold) 20%,transparent);color:var(--gold)}
+.badge.w{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.meta{font-size:13px;color:var(--muted);white-space:nowrap;font-weight:600}
+.days{display:flex;gap:3px;grid-column:2/4}
+.days i{flex:1;height:9px;border-radius:3px;background:var(--line)}
+.days i.on{background:var(--leaf)}
+.days i.none{background:transparent;border:1px dashed var(--line)}
+.days i.today{outline:2px dashed var(--muted);outline-offset:1px}
+.days i.today.on{outline-style:solid;outline-color:var(--leaf)}
+.row{grid-column:1/4;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;font-weight:600}
+.row label{display:flex;gap:8px;align-items:center}
+input[type=range]{accent-color:var(--bark);width:130px}
+.done{appearance:none;width:24px;height:24px;border:2px solid var(--leaf);border-radius:8px;cursor:pointer;display:grid;place-content:center;margin:0}
+.done:checked{background:var(--leaf)}
+.done:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.del{margin-left:auto;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:8px}
+.del:hover{color:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+button:disabled{opacity:.45;cursor:default}
+.simbox{display:grid;gap:8px;background:var(--soft);border-radius:14px;padding:12px 14px;font-weight:700}
+.simbox[hidden]{display:none}
+.simtrack{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.simtrack i{display:block;height:100%;width:0;background:var(--gold)}
+button.main,button.ghost,.chip{font:700 15px Nunito,sans-serif;border-radius:999px;cursor:pointer}
+button.main{background:var(--leaf);color:#fff;border:0;padding:12px 20px;min-height:46px}
+button.main:hover{filter:brightness(1.08)}
+button.ghost{background:none;color:var(--ink);border:1.5px solid var(--line);padding:11px 18px;min-height:46px}
+.chip{background:var(--soft);color:var(--ink);border:1px solid var(--line);padding:6px 12px;font-size:14px}
+.chip:hover{border-color:var(--leaf)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+form.add{display:flex;gap:8px}
+form.add input{flex:1;font:16px Nunito,sans-serif;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.note{font-size:13px;color:var(--muted);margin:0}
+.rules{background:var(--soft);border-radius:16px;padding:14px 18px}
+.rules summary{font:600 18px Fredoka,sans-serif;cursor:pointer}
+.rules ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
+.plant[hidden],.visit[hidden],.gifts[hidden],.simbox[hidden]{display:none}
+.grove{display:grid;gap:10px}
+.grove-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.grove-head h2{margin:0}
+.grovelist{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.gtree{flex:0 0 auto;scroll-snap-align:start;display:grid;grid-template-columns:auto auto;gap:2px 10px;align-items:center;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px 10px 10px;font:inherit;color:var(--ink);cursor:pointer;min-height:56px}
+.gtree.on{border-color:var(--leaf);box-shadow:0 0 0 2px color-mix(in srgb,var(--leaf) 35%,transparent)}
+.gtree img{width:36px;height:36px;border-radius:50%;grid-row:1/3}
+.gtree b{font-weight:800;font-size:15px;white-space:nowrap}
+.gtree span{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+.plant,.visit{background:var(--soft);border-radius:18px;padding:16px 18px;display:grid;gap:10px}
+.plant h2,.visit h2{margin:0}.plant p{margin:0}
+.plant input{font:16px Nunito,sans-serif;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%;margin-bottom:10px}
+.visit-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+button.water{background:#3a8fc4}
+.gifts{display:grid;gap:8px}.gifts h2{margin:0}
+.gift{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.gift img{width:30px;height:30px;border-radius:50%}
+.gift p{margin:0;font-size:15px}.gift small{color:var(--muted);font-weight:600}
+.panel.readonly .row,.panel.readonly form.sub,.panel.readonly .chips,.panel.readonly #add,.panel.readonly .area-del,.panel.readonly #mainactions,.panel.readonly #simbox{display:none}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:relative;height:64svh;min-height:420px}.panel{padding:20px max(5vw,16px)}}
+@media(prefers-reduced-motion:reduce){.habit,.toast{transition:none}}
+</style>
+
+<div class="wrap">
+  <section class="stage" id="stage" aria-label="3D tree on a floating island showing how balanced your habits are">
+    <div class="title"><h1 id="maintitle">Life Tree</h1><p>Grows with your streak. Each life area is a branch, each habit a sub-branch.</p><span class="daychip" id="daychip">Day 41</span></div>
+    <div id="tags"></div>
+    <div class="fell" id="fell" hidden>The tree has fallen over</div>
+    <div class="toast" id="toast" hidden></div>
+    <button class="names" id="names" type="button" aria-pressed="true">Habit names on</button>
+    <div class="hint">Drag to turn the island</div>
+  </section>
+  <section class="panel" id="panel">
+    <section class="grove" aria-label="Your grove">
+      <div class="grove-head"><h2>The grove</h2><span class="meta" id="grovemeta"></span></div>
+      <div class="grovelist" id="grovelist"></div>
+    </section>
+    <section class="plant" id="plant" hidden>
+      <h2>Plant your bonsai</h2>
+      <p>Everyone who opens this page grows their own tree here, next to their friends'. Name yours and pick a start.</p>
+      <form id="plantform"><input id="treename" maxlength="24" value="My bonsai" aria-label="Name of your tree">
+        <div class="actions"><button class="main" type="submit" data-start="fresh">Start fresh</button><button class="ghost" type="submit" data-start="example">Start from the example</button></div></form>
+    </section>
+    <section class="visit" id="visit" hidden>
+      <div class="visit-head"><h2 id="visitname"></h2><button class="ghost" id="back" type="button">Back to my tree</button></div>
+      <p class="note" id="visitmeta"></p>
+      <div class="actions"><button class="main water" id="water" type="button">Water their tree</button></div>
+      <form class="add" id="noteform"><input id="notetext" maxlength="80" placeholder="Leave a note of encouragement" aria-label="Note for your friend"><button class="ghost" type="submit">Leave note</button></form>
+    </section>
+    <section class="gifts" id="gifts" hidden><h2>From friends</h2><div id="giftlist"></div></section>
+    <div class="stats">
+      <div class="stat"><b id="streak">0</b><span>day streak</span><svg class="spark" id="sp-streak" aria-hidden="true"></svg></div>
+      <div class="stat"><b id="balance">0%</b><span>balance</span><svg class="spark" id="sp-balance" aria-hidden="true"></svg></div>
+      <div class="stat"><b id="health">0%</b><span>leaf health</span><svg class="spark" id="sp-health" aria-hidden="true"></svg></div>
+    </div>
+    <p class="verdict" id="verdict"></p>
+    <div class="actions" id="mainactions"><button class="main" id="endday" type="button">End the day</button><button class="ghost" id="sim" type="button">Simulate a year</button><button class="ghost" id="undo" type="button" hidden>Undo the year</button><button class="ghost" id="reset" type="button">Reset example</button></div>
+    <div class="simbox" id="simbox" hidden><span id="simlabel">Simulating</span><div class="simtrack"><i id="simbar"></i></div></div>
+    <h2>Life areas and habits</h2>
+    <div class="list" id="list"></div>
+    <form class="add" id="add"><input id="newname" placeholder="Add a life area, e.g. Creativity" maxlength="20" aria-label="New life area"><button class="ghost" type="submit">Add area</button></form>
+    <details class="rules"><summary>How the tree works</summary><ul>
+      <li><b>Trunk:</b> taller and thicker with every good day: one where you do at least half your habits.</li>
+      <li><b>Branches:</b> one main branch per life area, as big as the total weight of its habits.</li>
+      <li><b>Sub-branches:</b> one per habit, growing off its area's branch, sized by the habit's weight, with its own leaves.</li>
+      <li><b>Leaves:</b> green when kept up over the last 7 days, then yellow, then brown, and they fall.</li>
+      <li><b>Blossom and fruit:</b> a habit blossoms after a 5-day streak and bears golden fruit after 10.</li>
+      <li><b>Balance:</b> heavy life areas pull the tree their way. At 0% balance it falls over, but only once it has at least 4 habits: young trees bend and never fall.</li>
+      <li><b>Flowers:</b> the meadow blooms with your overall leaf health.</li>
+      <li><b>Seasons:</b> spring blossom comes sooner, autumn tints the leaves, and winter brings snow and no blossom.</li>
+      <li><b>Lasting growth:</b> the trunk grows with all your good days, and a habit's sub-branch lengthens the more often you do it, so one bad day never shrinks the tree.</li>
+    </ul></details>
+    <p class="note" id="footnote">Your tree is saved to your account. Share this page with friends as Contributors so they can plant theirs.</p>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const DAYS = 14;
+const pat = s => s.split("").map(c => c === "1");
+const EXAMPLE = () => ({ day: 41, streakDays: 23, goodDays: 30,
+  log: [[15,72,58],[16,70,60],[17,71,62],[18,68,61],[19,66,63],[20,67,60],[21,65,62],[22,64,61],[23,62,63],[24,64,62],[25,63,60],[21,62,61],[22,62,61]].map(([s,b,h]) => ({ s, b, h })),
+  areas: [{ id: 1, name: "Work" }, { id: 2, name: "Health" }, { id: 3, name: "Relationships" }, { id: 4, name: "Mind" }],
+  habits: [
+  { id: 1, area: 1, name: "Deep work", weight: 5, hist: pat("11111111111111"), today: true },
+  { id: 2, area: 1, name: "Inbox zero", weight: 3, hist: pat("11011111110111"), today: true },
+  { id: 3, area: 1, name: "Side project", weight: 3, hist: pat("10101101011111"), today: false },
+  { id: 4, area: 2, name: "Sleep by 11", weight: 3, hist: pat("11011111110111"), today: false },
+  { id: 5, area: 2, name: "Exercise", weight: 3, hist: pat("10101101001101"), today: true },
+  { id: 6, area: 2, name: "Hydration", weight: 1, hist: pat("11111110111111"), today: false },
+  { id: 7, area: 3, name: "Friends", weight: 2, hist: pat("10000100000100"), today: false },
+  { id: 8, area: 3, name: "Call family", weight: 2, hist: pat("10010010010001"), today: false },
+  { id: 9, area: 4, name: "Reading", weight: 2, hist: pat("01111011111111"), today: false },
+  { id: 10, area: 4, name: "Mindfulness", weight: 1, hist: pat("00100000000001"), today: false }
+].map(h => Object.assign(h, { total: h.hist.filter(Boolean).length * 2 })) });
+const SUGGEST = { work: ["Plan tomorrow", "Learning", "No meetings block"], health: ["Walks", "Stretching", "Cook at home", "No phone in bed"],
+  relationships: ["Date night", "Message a friend", "Family dinner"], mind: ["Journaling", "Music", "Gratitude"] };
+let state;
+try { state = JSON.parse(localStorage.getItem("lifetree5")) } catch (e) {}
+if (!state || !Array.isArray(state.habits) || !Array.isArray(state.areas)) state = EXAMPLE();
+if (!Array.isArray(state.log)) state.log = [];
+if (state.goodDays == null) state.goodDays = state.streakDays + 7;
+state.habits.forEach(h => { if (h.total == null) h.total = h.hist.filter(Boolean).length * 2 });
+let mine = state;            // your own tree; `state` is the tree on the big island (yours, or a friend's you are visiting)
+let visiting = null;          // a friend's id while visiting
+const save = () => { if (visiting) return; try { localStorage.setItem("lifetree5", JSON.stringify(state)) } catch (e) {} saveRemote() };
+const habitsOf = (ar, st = state) => st.habits.filter(h => h.area === ar.id);
+const areaWeight = (ar, st = state) => habitsOf(ar, st).reduce((s, h) => s + h.weight, 0);
+const areaAngle = i => i * 2.39996 + .5;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const monthOf = d => new Date(2026, 0, d).getMonth();
+const seasonOf = d => { const m = monthOf(d); return m === 11 || m < 2 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn" };
+
+// a new habit has no history yet and starts in fresh green leaf; only days since it was added count
+const health = h => { const r = h.hist.slice(-7); if (!r.length) return .9; let s = 0, w = 0; r.forEach((d, i) => { const k = 1 + i / 6; s += d ? k : 0; w += k }); return w ? s / w : 0 };
+const ownStreak = h => { let n = 0; for (let i = h.hist.length - 1; i >= 0 && h.hist[i]; i--) n++; return n };
+const avgHealth = (st = state) => st.habits.length ? st.habits.reduce((s, h) => s + health(h), 0) / st.habits.length : 0;
+const MIN_TO_FALL = 4;   // a tree needs at least this many habits before it can topple
+const toppled = (st = state) => st.habits.length >= MIN_TO_FALL && balanceOf(st).score === 0;
+function balanceOf(st = state) {
+  let x = 0, z = 0, tot = 0;
+  // every named area holds the tree up a little (1.5) even before it has habits, so a young tree leans instead of tipping
+  st.areas.forEach((ar, i) => { const w = areaWeight(ar, st) + 1.5, a = areaAngle(i); x += Math.cos(a) * w; z += Math.sin(a) * w; tot += w });
+  const pull = tot ? Math.hypot(x, z) / tot : 0;
+  return { x, z, pull, tot, score: Math.max(0, Math.round(100 * (1 - pull * 1.6))) };
+}
+const C = { good: new THREE.Color("#4f9d5a"), mid: new THREE.Color("#d2b84a"), poor: new THREE.Color("#b8692e"), dead: new THREE.Color("#6e4a2e") };
+const leafColour = v => v > .6 ? C.mid.clone().lerp(C.good, (v - .6) / .4) : v > .3 ? C.poor.clone().lerp(C.mid, (v - .3) / .3) : C.dead.clone().lerp(C.poor, v / .3);
+function seeded(seed) { let s = (seed * 9973) % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647 }
+
+// ---------- scene ----------
+const stage = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, 1, .1, 200);
+camera.position.set(12, 7.4, 16);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.8, 0); controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 9; controls.maxDistance = 30; controls.maxPolarAngle = 1.5;
+const hemi = new THREE.HemisphereLight(0xeaf6ff, 0x5d7a4a, .85); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d6, .9); sun.position.set(7, 12, 6); sun.castShadow = true;
+sun.shadow.mapSize.set(1536, 1536); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 }); scene.add(sun);
+const flat = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, flatShading: true, roughness: .9 }, o || {}));
+const world = new THREE.Group(); scene.add(world);
+
+// island: grass cap with a lip, layered earth below, rocks, grass tufts
+const rnd0 = seeded(5);
+const island = new THREE.Group(); world.add(island);
+const grass = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.2, .55, 10), flat(0x79b257)); grass.position.y = -.27; grass.receiveShadow = true;
+const lip = new THREE.Mesh(new THREE.CylinderGeometry(4.25, 3.9, .5, 10), flat(0x5e8f42)); lip.position.y = -.75;
+const earth1 = new THREE.Mesh(new THREE.ConeGeometry(3.9, 1.6, 10), flat(0xa06c48)); earth1.rotation.x = Math.PI; earth1.position.y = -1.8;
+const earth2 = new THREE.Mesh(new THREE.ConeGeometry(2.4, 2.2, 8), flat(0x7d5136)); earth2.rotation.x = Math.PI; earth2.position.y = -3.2;
+island.add(grass, lip, earth1, earth2);
+for (let i = 0; i < 9; i++) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(.16 + rnd0() * .22), flat(0xb9bfb3)); const a = rnd0() * 6.28, d = 2.2 + rnd0() * 1.8;
+  r.position.set(Math.cos(a) * d, .04, Math.sin(a) * d); r.rotation.set(rnd0() * 3, rnd0() * 3, 0); r.castShadow = true; island.add(r) }
+const tuftMat = flat(0x5f9c45);
+for (let i = 0; i < 70; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(.06, .28 + rnd0() * .2, 4), tuftMat); const a = rnd0() * 6.28, d = 1 + rnd0() * 3.1;
+  t.position.set(Math.cos(a) * d, .14, Math.sin(a) * d); t.rotation.z = (rnd0() - .5) * .5; island.add(t) }
+// flowers: how many open follows overall leaf health
+const flowers = [];
+const petalCols = [0xf3a6c0, 0xffffff, 0xf6d55c, 0xb9a3f0];
+for (let i = 0; i < 26; i++) { const g = new THREE.Group(); const a = rnd0() * 6.28, d = 1.3 + rnd0() * 2.8;
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .3, 3), tuftMat); stem.position.y = .15;
+  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(.08, 0), flat(petalCols[i % 4])); head.position.y = .32;
+  g.add(stem, head); g.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); g.userData.rank = rnd0(); island.add(g); flowers.push(g) }
+
+// clouds and far islands
+const cloudMat = flat(0xffffff, { roughness: 1 });
+const clouds = [];
+for (let i = 0; i < 6; i++) { const c = new THREE.Group(); const n = 3 + (i % 3);
+  for (let k = 0; k < n; k++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.7 + rnd0() * .6, 0), cloudMat); b.position.set(k * .9 - n * .45, rnd0() * .3, rnd0() * .5); b.scale.y = .7; c.add(b) }
+  c.userData = { a: i * 1.05 + rnd0(), r: 30 + rnd0() * 8, y: .5 + rnd0() * 3, s: .015 + rnd0() * .015 }; c.scale.setScalar(1.6); scene.add(c); clouds.push(c) }
+const far = [];
+// island slots around yours; friends' bonsai take them, empty ones keep a plain little tree
+const SLOTS = [[-14, -1.5, -12], [15, 1, -10], [-10, 3, 14], [13, -2, 12], [1, 4, -18], [-18, 2, 2], [18, 3.5, 1], [-3, -3, 17]];
+SLOTS.slice(0, 3).forEach(([x, y, z], i) => { const s = [.5, .38, .3][i]; const g = new THREE.Group();
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(3, 2.8, .5, 8), flat(0x8cc067)); const bot = new THREE.Mesh(new THREE.ConeGeometry(2.8, 2.6, 8), flat(0xa57452)); bot.rotation.x = Math.PI; bot.position.y = -1.5;
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(.15, .25, 2, 5), flat(0x8a5a3c)); tr.position.y = 1.2;
+  const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 0), flat(0x5aa35f)); cr.position.y = 2.6;
+  g.add(top, bot, tr, cr); g.scale.setScalar(s); g.position.set(x, y, z); g.userData = { y, ph: i * 2 }; scene.add(g); far.push(g) });
+
+// night: stars and fireflies, shown in dark mode
+const starGeo = new THREE.BufferGeometry(); const sp = [];
+for (let i = 0; i < 400; i++) { const a = rnd0() * 6.28, e = rnd0() * 1.2 + .05, r = 60; sp.push(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r) }
+starGeo.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3));
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: .35, sizeAttenuation: true })); scene.add(stars);
+const flies = []; const flyMat = new THREE.MeshBasicMaterial({ color: 0xfff3a0 });
+for (let i = 0; i < 14; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.05, 6, 6), flyMat); f.userData = { a: rnd0() * 6.28, r: 1.5 + rnd0() * 3, y: .6 + rnd0() * 3, s: .2 + rnd0() * .4 }; scene.add(f); flies.push(f) }
+function isDark() { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches }
+function applyTheme() { const d = isDark();
+  stars.visible = d; flies.forEach(f => f.visible = d);
+  hemi.intensity = d ? .42 : .85; hemi.color.set(d ? 0x8fa8d8 : 0xeaf6ff); sun.intensity = d ? .45 : .9; sun.color.set(d ? 0xbcd0ff : 0xfff0d6);
+  cloudMat.color.set(d ? 0x56627a : 0xffffff) }
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+// ---------- the tree ----------
+let tree = null, tipInfo = [], areaTags = [], growPulse = 0;
+const groveIslands = [];
+const lean = { axis: new THREE.Vector3(1, 0, 0), ang: 0, vel: 0, target: 0, fallen: false };
+const bark = flat(0x8a5a3c), barkDark = flat(0x6f4730);
+function limb(a, b, r0, r1, mat) {
+  const d = new THREE.Vector3().subVectors(b, a), len = d.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 7), mat || bark);
+  m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); m.castShadow = true; return m;
+}
+// a curved limb as a chain of tapering pieces with joint balls, so bends look smooth
+function bough(g, pts, r0, r1, mat) { for (let i = 0; i < pts.length - 1; i++) { const ra = r0 + (r1 - r0) * i / (pts.length - 1), rb = r0 + (r1 - r0) * (i + 1) / (pts.length - 1);
+  g.add(limb(pts[i], pts[i + 1], ra, rb, mat)); if (i) { const j = new THREE.Mesh(new THREE.SphereGeometry(ra, 7, 5), mat || bark); j.position.copy(pts[i]); g.add(j) } } }
+const snowMat = flat(0xf4f8fb, { roughness: 1 });
+function canopy(g, at, r, col, rnd, wilt, snow) {
+  [[0, 0, 0, 1], [.55, -.15, .2, .68], [-.45, -.1, -.35, .62], [.1, .35, -.3, .55]].forEach(([x, y, z, s]) => {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r * s, 1), flat(col.clone().offsetHSL((rnd() - .5) * .03, (rnd() - .5) * .08, (rnd() - .5) * .08)));
+    m.position.copy(at).add(new THREE.Vector3(x * r, y * r - wilt * .2, z * r)); m.rotation.set(rnd() * 3, rnd() * 3, 0); m.castShadow = true; g.add(m);
+    if (snow && s > .6) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(r * s * .82, 1), snowMat); c.position.copy(m.position).add(new THREE.Vector3(0, r * s * .42, 0)); c.scale.y = .42; g.add(c) } });
+}
+function buildCore(st, mini) {
+  const tree = new THREE.Group(), tipInfo = []; let areaTags = [];
+  // the trunk keeps every good day: it grows with good days in total, not only the current streak
+  const hs = st.habits, grow = Math.min(1, Math.sqrt(st.goodDays / 365)), season = seasonOf(st.day);
+  const H = 2.4 + 3.2 * grow, R = .22 + .3 * grow, winter = season === "winter";
+  if (!mini) { grass.material.color.set(winter ? 0xdde8e2 : season === "autumn" ? 0x9bb04f : 0x79b257);
+    tuftMat.color.set(winter ? 0xb9cbbd : season === "autumn" ? 0x8c9a3f : 0x5f9c45) }
+  const trunk = [0, .3, .62, .85, 1].map((f, i) => new THREE.Vector3(i ? Math.sin(f * 3) * .18 : 0, f * H, i ? Math.sin(f * 4.2) * .12 : 0));
+  bough(tree, trunk, R, R * .5);
+  for (let k = 0; k < 5; k++) { const a = k * 1.256 + .3; tree.add(limb(new THREE.Vector3(0, .35, 0), new THREE.Vector3(Math.cos(a) * R * 3.2, -.02, Math.sin(a) * R * 3.2), R * .45, R * .12, barkDark)) }
+  const areas = st.areas, na = areas.length, maxA = Math.max(12, ...areas.map(ar => areaWeight(ar, st)));
+  areaTags = [];
+  areas.forEach((ar, i) => {
+    const subs = habitsOf(ar, st), rnd = seeded(ar.id * 53 + 11), aw = areaWeight(ar, st), size = aw / maxA;
+    const ah = subs.length ? subs.reduce((t, h) => t + health(h), 0) / subs.length : .6;
+    const a = areaAngle(i), f = .5 + .42 * (na > 1 ? i / (na - 1) : .5);
+    const start = new THREE.Vector3(Math.sin(f * 3) * .18, f * H, Math.sin(f * 4.2) * .12);
+    const out = new THREE.Vector3(Math.cos(a), .45 - .15 * size, Math.sin(a)).normalize();
+    const len = 1.1 + 2.5 * size;
+    const mid = start.clone().addScaledVector(out, len * .5).add(new THREE.Vector3(0, .2, 0));
+    const end = start.clone().addScaledVector(out, len).add(new THREE.Vector3(0, .55 - (1 - ah) * .45, 0));
+    const r0 = .08 + .15 * size;
+    bough(tree, [start, mid, end], r0, r0 * .4);
+    const side = new THREE.Vector3(-out.z, 0, out.x);
+    // a sub-branch for every habit in the area, spread along the outer part of the branch
+    subs.forEach((h, k) => {
+      const v = health(h), st = ownStreak(h), hs = h.weight / 10, last = k === subs.length - 1;
+      const along = subs.length > 1 ? .3 + .7 * k / (subs.length - 1) : 1;
+      const p = start.clone().lerp(end, along);
+      // fan the sub-branches round the area's branch so each habit gets its own place in the crown
+      const fan = subs.length > 1 ? (k / (subs.length - 1) - .5) * 2.4 : 0, up = new THREE.Vector3(0, 1, 0);
+      const dir = last ? out.clone().add(new THREE.Vector3(0, .9, 0)).normalize()
+        : out.clone().multiplyScalar(.35).addScaledVector(side, Math.sin(fan) * 1.1 + (k % 2 ? .35 : -.35)).addScaledVector(up, .75 + .25 * Math.cos(fan) + rnd() * .2).normalize();
+      const age = .8 + .2 * Math.min(1, (h.total || 0) / 150);   // sub-branches lengthen the more often a habit is done
+      const tip = p.clone().addScaledVector(dir, (.75 + .9 * hs) * (.8 + .2 * v) * age).add(new THREE.Vector3(0, -(1 - v) * .2, 0));
+      tree.add(limb(p, tip, r0 * (.45 + .25 * hs), r0 * .18));
+      const tips = [tip];
+      for (let q = 0; q < Math.min(2, Math.floor(st / 4)); q++) {   // longer streaks put out extra twigs
+        const tp = p.clone().lerp(tip, .6), td = dir.clone().add(new THREE.Vector3(rnd() - .5, .4, rnd() - .5)).normalize();
+        const t2 = tp.clone().addScaledVector(td, .35 + .3 * hs); tree.add(limb(tp, t2, r0 * .2, r0 * .1)); tips.push(t2) }
+      const col = leafColour(v).lerp(new THREE.Color("#d9822b"), season === "autumn" ? .35 * v : 0), rr = (.3 + .4 * hs) * (.55 + .45 * v) * (.85 + .15 * age);
+      tips.forEach((t, q) => canopy(tree, t, rr * (q ? .7 : 1), col, rnd, 1 - v, winter));
+      if (st >= (season === "spring" ? 2 : 5) && !winter) tips.forEach(t => { for (let b = 0; b < 3; b++) { const bl = new THREE.Mesh(new THREE.IcosahedronGeometry(.065, 0), flat(0xf6a9c4, { emissive: 0x401020 }));
+        const u = new THREE.Vector3(rnd() - .5, rnd() * .8, rnd() - .5).normalize(); bl.position.copy(t).addScaledVector(u, rr * .85); tree.add(bl) } });
+      if (st >= 10) { const fr = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), flat(0xf2b632, { emissive: 0x3a2400, flatShading: false, roughness: .4 }));
+        fr.position.copy(tip).add(new THREE.Vector3(.12, -rr * .85, .1)); fr.castShadow = true; tree.add(fr) }
+      tipInfo.push({ h, v, tips, col, at: tip.clone().add(new THREE.Vector3(0, rr + .15, 0)) });
+    });
+    if (!subs.length) { const bud = new THREE.Mesh(new THREE.IcosahedronGeometry(.18, 0), flat(0x9bc47a)); bud.position.copy(end); tree.add(bud) }
+    areaTags.push({ ar, col: leafColour(ah), at: end.clone().add(new THREE.Vector3(0, .9 + size * .6, 0)) });
+  });
+  return { tree, tipInfo, areaTags, b: balanceOf(st), hs };
+}
+function build() {
+  if (tree) world.remove(tree);
+  const r = buildCore(state, false); tree = r.tree; tipInfo = r.tipInfo; areaTags = r.areaTags;
+  const b = r.b, fallen = toppled(state);
+  const axis = new THREE.Vector3(b.z, 0, -b.x); if (axis.lengthSq() > 1e-6) lean.axis.copy(axis.normalize());
+  if (fallen && !lean.fallen) lean.vel = 0;
+  lean.fallen = fallen; lean.target = fallen ? 1.3 : Math.min(.4, b.pull * .9);
+  tree.quaternion.setFromAxisAngle(lean.axis, lean.ang);
+  world.add(tree);
+  const ah = avgHealth(); flowers.forEach(fl => { fl.visible = fl.userData.rank < ah });   // the meadow blooms with overall health
+  renderTags();
+}
+
+// falling leaves and growth sparkles
+const leafGeo = new THREE.PlaneGeometry(.17, .11), parts = [];
+function dropLeaf(any) {
+  const pool = any ? tipInfo : tipInfo.filter(t => t.v < .45); if (!pool.length || parts.length > 80) return;
+  const t = pool[Math.floor(Math.random() * pool.length)];
+  const src = t.tips[Math.floor(Math.random() * t.tips.length)].clone().applyQuaternion(tree.quaternion);
+  const m = new THREE.Mesh(leafGeo, new THREE.MeshStandardMaterial({ color: t.col, side: THREE.DoubleSide, flatShading: true, transparent: true }));
+  m.position.copy(src).add(new THREE.Vector3((Math.random() - .5) * .7, -.3, (Math.random() - .5) * .7));
+  m.userData = { vy: -.6 - Math.random() * .3, spin: Math.random() * 4, sway: Math.random() * 6, kind: "leaf" }; world.add(m); parts.push(m);
+}
+const sparkMat = new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true });
+function celebrate() { for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.06, 0), sparkMat.clone());
+  const a = Math.random() * 6.28, r = Math.random() * 2.5; m.position.set(Math.cos(a) * r, .3 + Math.random() * 4, Math.sin(a) * r);
+  m.userData = { vy: .8 + Math.random(), life: 0, kind: "spark" }; world.add(m); parts.push(m) } growPulse = 1 }
+
+// ---------- labels over the 3D view ----------
+const tagsEl = document.getElementById("tags");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function renderTags() { tagsEl.innerHTML = "";
+  groveIslands.forEach(g => { const d = document.createElement("button"); d.type = "button"; d.className = "tag friend";
+    d.textContent = g.userData.label; d.onclick = () => g.userData.id === myId ? goHome() : visit(g.userData.id); tagsEl.appendChild(d); g.userData.el = d });
+  if (showHabits) tipInfo.forEach(t => { const d = document.createElement("button"); d.type = "button"; d.className = "tag habit";
+    d.innerHTML = `<i style="background:#${t.col.getHexString()}"></i>${esc(t.h.name)}`; d.onclick = () => focusHabit(t.h.id); tagsEl.appendChild(d); t.el = d });
+  areaTags.forEach(t => { const d = document.createElement("button"); d.type = "button"; d.className = "tag";
+  d.innerHTML = `<i style="background:#${t.col.getHexString()}"></i>${esc(t.ar.name)}`; d.onclick = () => focusArea(t.ar.id); tagsEl.appendChild(d); t.el = d }) }
+const v3 = new THREE.Vector3();
+function placeTags() { const w = stage.clientWidth, h = stage.clientHeight;
+  groveIslands.forEach(g => { if (!g.userData.el) return; v3.set(0, 3.2, 0).applyMatrix4(g.matrixWorld).project(camera);
+    g.userData.el.style.left = ((v3.x + 1) / 2 * w) + "px"; g.userData.el.style.top = ((1 - v3.y) / 2 * h) + "px"; g.userData.el.hidden = v3.z > 1 || Math.abs(v3.x) > 1.1 || Math.abs(v3.y) > 1.1 });
+  if (showHabits) tipInfo.forEach(t => { if (!t.el) return; v3.copy(t.at).applyQuaternion(tree.quaternion).add(world.position).project(camera);
+    t.el.style.left = ((v3.x + 1) / 2 * w) + "px"; t.el.style.top = ((1 - v3.y) / 2 * h) + "px"; t.el.hidden = v3.z > 1 });
+  areaTags.forEach(t => { v3.copy(t.at).applyQuaternion(tree.quaternion).add(world.position).project(camera);
+    t.el.style.left = ((v3.x + 1) / 2 * w) + "px"; t.el.style.top = ((1 - v3.y) / 2 * h) + "px"; t.el.hidden = v3.z > 1 }) }
+let showHabits = true;
+try { showHabits = localStorage.getItem("lifetree-names") !== "areas" } catch (e) {}
+function focusHabit(id) { const el = document.querySelector(`.habit[data-id="${id}"]`); if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400) }
+function focusArea(id) { const el = document.querySelector(`.area[data-area="${id}"]`); if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400) }
+
+// ---------- panel ----------
+const $ = id => document.getElementById(id);
+function spark(id, vals, col, max) { const s = $(id), W = s.clientWidth || 120, H = 30; if (vals.length < 2) { s.innerHTML = ""; return }
+  const m = max || Math.max(1, ...vals), pts = vals.map((v, i) => [(i / (vals.length - 1) * (W - 6) + 3).toFixed(1), (H - 3 - v / m * (H - 6)).toFixed(1)]);
+  s.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  s.innerHTML = `<path d="M${pts.map(p => p.join(",")).join("L")}L${W - 3},${H}L3,${H}Z" fill="${col}" opacity=".15"/><polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/><circle cx="${pts[pts.length - 1][0]}" cy="${pts[pts.length - 1][1]}" r="3" fill="${col}"/>` }
+function renderStats() {
+  const hs = state.habits, b = balanceOf(), ah = avgHealth();
+  $("daychip").textContent = `Day ${state.day} · ${MONTHS[monthOf(state.day)]}`;
+  $("streak").textContent = state.streakDays; $("balance").textContent = b.score + "%"; $("health").textContent = Math.round(ah * 100) + "%";
+  const log = state.log.slice(-13).concat([{ s: state.streakDays, b: b.score, h: Math.round(ah * 100) }]);
+  spark("sp-streak", log.map(l => l.s), "#a06c48");
+  spark("sp-balance", log.map(l => l.b), b.score > 70 ? "#3c8c4b" : b.score > 40 ? "#c2741f" : "#b0502a", 100);
+  spark("sp-health", log.map(l => l.h), "#3c8c4b", 100);
+  const used = state.areas.filter(ar => areaWeight(ar) > 0);
+  const heavy = used.slice().sort((p, q) => areaWeight(q) - areaWeight(p))[0], weak = hs.slice().sort((p, q) => health(p) - health(q))[0];
+  const realTot = state.areas.reduce((t, ar) => t + areaWeight(ar), 0) || 1, share = heavy ? Math.round(100 * areaWeight(heavy) / realTot) : 0, fell = toppled();
+  $("verdict").textContent = !hs.length ? "Add a habit to grow your first branch." :
+    (hs.length < MIN_TO_FALL && b.score < 75 ? `Your young tree leans towards ${heavy.name}. Young trees bend but don't fall: add habits to the other areas to straighten it. ` :
+     fell ? (used.length === 1 ? "One life area alone pulls the tree over. Add habits to other areas to stand it back up. " :
+      `The tree has fallen: ${heavy.name} carries ${share}% of the weight. Lighten it, or give other areas more, to stand it back up. `) :
+     b.score < 75 ? `The tree leans towards ${heavy.name}, which carries ${share}% of the weight. ` : "The tree stands nearly upright. ") +
+    (health(weak) < .45 ? `${weak.name} is losing its leaves.` : "All branches are in leaf.");
+  $("fell").hidden = !fell;
+}
+function ring(v, col) { const c = 2 * Math.PI * 18;
+  return `<svg class="ring" viewBox="0 0 44 44" role="img" aria-label="${Math.round(v * 100)}% kept up"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(v * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 22 22)"/><text x="22" y="26" text-anchor="middle">${Math.round(v * 100)}</text></svg>` }
+function habitCard(h) { const v = health(h), st = ownStreak(h), col = "#" + leafColour(v).getHexString();
+  const badges = (st >= 10 ? `<span class="badge f">bearing fruit</span>` : st >= 5 ? `<span class="badge b">in blossom</span>` : "") + (v < .35 ? `<span class="badge w">wilting</span>` : "");
+  return `<div class="habit" data-id="${h.id}">${ring(v, col)}
+    <span class="name">${esc(h.name)}${badges}</span><span class="meta">${st} day streak</span>
+    <div class="days" aria-label="last ${DAYS} days and today">${Array(DAYS - h.hist.length).fill('<i class="none"></i>').join("")}${h.hist.map(d => `<i class="${d ? "on" : ""}"></i>`).join("")}<i class="today ${h.today ? "on" : ""}" title="today"></i></div>
+    <div class="row"><label><input type="checkbox" class="done" id="done-${h.id}" ${h.today ? "checked" : ""}> Done today</label>
+      <label>Weight <input type="range" id="w-${h.id}" min="1" max="10" value="${h.weight}" aria-label="${esc(h.name)} weight"></label>
+      <button class="del" type="button">Remove</button></div></div>` }
+function renderList() {
+  const tot = state.areas.reduce((t, ar) => t + areaWeight(ar), 0) || 1;
+  const have = new Set(state.habits.map(h => h.name.toLowerCase()));
+  $("list").innerHTML = state.areas.map(ar => { const subs = habitsOf(ar), w = areaWeight(ar);
+    const ah = subs.length ? subs.reduce((t, h) => t + health(h), 0) / subs.length : 0;
+    const sug = (SUGGEST[ar.name.toLowerCase()] || []).filter(x => !have.has(x.toLowerCase())).slice(0, 3);
+    return `<section class="area" data-area="${ar.id}">
+      <div class="area-head"><h3><i style="background:#${leafColour(subs.length ? ah : .6).getHexString()}"></i>${esc(ar.name)}</h3>
+        <span class="meta">${subs.length} habit${subs.length === 1 ? "" : "s"} · ${Math.round(100 * w / tot)}% of the weight${subs.length ? ` · leaves ${Math.round(ah * 100)}%` : ""}</span>
+        <button class="del area-del" type="button">Remove area</button></div>
+      ${subs.map(habitCard).join("")}
+      <form class="add sub"><input placeholder="Add a habit to ${esc(ar.name)}" maxlength="24" aria-label="New habit in ${esc(ar.name)}"><button class="ghost" type="submit">Add</button></form>
+      ${sug.length ? `<div class="chips">${sug.map(x => `<button type="button" class="chip">+ ${esc(x)}</button>`).join("")}</div>` : ""}
+    </section>` }).join("");
+}
+function addHabit(area, name) { const id = Math.max(0, ...state.habits.map(h => h.id)) + 1; state.habits.push({ id, area, name, weight: 3, hist: [], today: false, total: 0 }); refresh() }
+function refresh() { save(); renderStats(); renderList(); build() }
+$("list").addEventListener("change", e => { if (!e.target.classList.contains("done")) return; if (visiting) return;
+  state.habits.find(x => x.id === +e.target.closest(".habit").dataset.id).today = e.target.checked; refresh() });
+$("list").addEventListener("input", e => { if (e.target.type !== "range") return; if (visiting) return;
+  state.habits.find(x => x.id === +e.target.closest(".habit").dataset.id).weight = +e.target.value; save(); build(); renderStats() });
+$("list").addEventListener("click", e => { if (visiting || !e.target.closest(".area")) return; const area = +e.target.closest(".area").dataset.area;
+  if (e.target.classList.contains("chip")) addHabit(area, e.target.textContent.replace(/^\+ /, ""));
+  else if (e.target.classList.contains("area-del")) { state.areas = state.areas.filter(a => a.id !== area); state.habits = state.habits.filter(h => h.area !== area); refresh() }
+  else if (e.target.classList.contains("del")) { const id = +e.target.closest(".habit").dataset.id; state.habits = state.habits.filter(h => h.id !== id); refresh() } });
+$("list").addEventListener("submit", e => { e.preventDefault(); const inp = e.target.querySelector("input"), n = inp.value.trim(); if (visiting) return;
+  if (n) addHabit(+e.target.closest(".area").dataset.area, n) });
+$("add").addEventListener("submit", e => { e.preventDefault(); const n = $("newname").value.trim(); if (!n) return; $("newname").value = ""; if (visiting) return;
+  state.areas.push({ id: Math.max(0, ...state.areas.map(a => a.id)) + 1, name: n }); refresh() });
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; t.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => { t.style.opacity = 0; setTimeout(() => t.hidden = true, 400) }, 3600) }
+function endDay() {
+  const hs = state.habits, done = hs.filter(h => h.today).length, good = hs.length > 0 && done / hs.length >= .5;
+  state.streakDays = good ? state.streakDays + 1 : 0; if (good) state.goodDays++;
+  hs.forEach(h => { if (h.today) h.total = (h.total || 0) + 1; h.hist.push(h.today); if (h.hist.length > DAYS) h.hist.shift(); h.today = false });
+  state.day++; state.log.push({ s: state.streakDays, b: balanceOf().score, h: Math.round(avgHealth() * 100) }); if (state.log.length > 400) state.log.shift();
+  return { good, done, n: hs.length };
+}
+$("endday").addEventListener("click", () => { if (sim) return; const r = endDay(); refresh();
+  if (r.good) { celebrate(); toast(`A good day: ${r.done} of ${r.n} done. The tree grows.`) }
+  else toast(r.n ? `Fewer than half done (${r.done} of ${r.n}). The streak starts again.` : "Add a habit first.") });
+
+// ---------- a year, simulated: a believable year with a crunch, a holiday and a slump ----------
+const EVENTS = [
+  { from: 0, to: 30, label: "New start: everything feels easy", p: () => .15 },
+  { from: 70, to: 125, label: "Crunch at work: Work takes over", p: (h, ar) => ar === "work" ? .5 : -.35, w: (h, ar) => ar === "work" ? 5 : -1 },
+  { from: 126, to: 160, label: "Burned out, so rebalancing", p: (h, ar) => ar === "work" ? -.1 : .25, w: (h, ar) => ar === "work" ? -2 : ar === "work" ? 0 : 1 },
+  { from: 190, to: 210, label: "Summer holiday", p: (h, ar) => ar === "work" ? -.7 : ar === "relationships" ? .5 : .2 },
+  { from: 250, to: 276, label: "A rough patch", p: () => -.4 },
+  { from: 277, to: 365, label: "Steady habits", p: (h, ar) => ar === "relationships" ? .3 : .12, w: (h, ar) => ar === "relationships" ? 1 : 0 }
+];
+let sim = null;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function areaKey(h) { const ar = state.areas.find(a => a.id === h.area); return ar ? ar.name.toLowerCase() : "" }
+function simStep() {
+  const d = sim.i, ev = EVENTS.find(e => d >= e.from && d <= e.to);
+  if (ev !== sim.ev) { sim.ev = ev; $("simlabel").textContent = ev ? ev.label : "An ordinary stretch";
+    state.habits.forEach(h => { const o = sim.base[h.id]; if (!o) return; h.weight = Math.max(1, Math.min(10, o.w + (ev && ev.w ? ev.w(h, areaKey(h)) : 0))) }) }
+  state.habits.forEach(h => { const o = sim.base[h.id] || { p: .6 };
+    const p = Math.max(.03, Math.min(.98, o.p + (ev ? ev.p(h, areaKey(h)) : 0))); h.today = sim.rnd() < p });
+  const r = endDay(); if (r.good && state.goodDays % 30 === 0) celebrate();
+  sim.i++;
+  save(); renderStats(); build(); if (sim.i % 7 === 0) renderList();
+  $("simbar").style.width = (100 * sim.i / 365) + "%";
+  if (sim.i >= 365) return stopSim(true);
+  sim.t = setTimeout(simStep, still ? 5 : 40);
+}
+function startSim() { if (visiting) return;
+  const before = JSON.parse(JSON.stringify(state)), base = {};
+  state.habits.forEach(h => { base[h.id] = { p: Math.max(.25, Math.min(.92, health(h) * .75 + .2)), w: h.weight } });
+  sim = { i: 0, before, base, ev: undefined, rnd: seeded(state.day + 17), start: { good: state.goodDays, day: state.day } };
+  $("sim").textContent = "Stop"; $("simbox").hidden = false; $("undo").hidden = true; $("endday").disabled = true;
+  simStep();
+}
+function stopSim(done) {
+  clearTimeout(sim.t); const s0 = sim.start, b = sim.before; sim.stopping = true;
+  state.habits.forEach(h => { const o = sim.base[h.id]; if (o) h.weight = o.w });   // event weight changes end with the year
+  lastBefore = b; sim = null; refresh(); saveRemote(true);
+  $("sim").textContent = "Simulate a year"; $("simbox").hidden = true; $("undo").hidden = false; $("endday").disabled = false;
+  const best = state.habits.slice().sort((p, q) => (q.total || 0) - (p.total || 0))[0];
+  toast(`${done ? "A year later" : "Stopped"}: ${state.goodDays - s0.good} good days out of ${state.day - s0.day}.${best ? ` ${best.name} grew the most.` : ""}`);
+}
+let lastBefore = null;
+$("sim").addEventListener("click", () => sim ? stopSim(false) : startSim());
+$("undo").addEventListener("click", () => { if (!lastBefore || visiting) return; state = mine = lastBefore; lastBefore = null; $("undo").hidden = true; refresh(); toast("Back to before the simulated year.") });
+$("reset").addEventListener("click", e => { if (visiting) return;
+  if (!e.target.dataset.armed) { e.target.dataset.armed = 1; e.target.textContent = "Click again to start over"; setTimeout(() => { delete e.target.dataset.armed; e.target.textContent = "Reset example" }, 3000); return }
+  if (sim) stopSim(false); state = mine = EXAMPLE(); refresh() });
+
+// ---------- the shared grove: everyone's tree in `trees/<id>`, waterings and notes in `gifts/<giver id>` ----------
+let db = null, users = null, myId = null, trees = {}, gifts = {}, loadedMine = false, myName = "My bonsai", writing = false, dirty = false;
+const today = () => new Date().toISOString().slice(0, 10);
+const clone = o => JSON.parse(JSON.stringify(o));
+const freshTree = () => { const d = new Date(), start = new Date(d.getFullYear(), 0, 0);
+  return { day: Math.floor((d - start) / 864e5), streakDays: 0, goodDays: 0, log: [], areas: [{ id: 1, name: "Work" }, { id: 2, name: "Health" }, { id: 3, name: "Relationships" }, { id: 4, name: "Mind" }], habits: [] } };
+let saveTimer = null;
+function saveRemote(now) {
+  if (!db || !myId || !loadedMine || visiting || sim) return;
+  clearTimeout(saveTimer); saveTimer = setTimeout(flush, now ? 0 : 900);
+}
+async function flush() {   // one write at a time to our own tree document
+  if (writing) { dirty = true; return } writing = true; dirty = false;
+  try { await db.doc("trees/" + myId).set({ name: myName, state: clone(mine), updatedAt: Date.now() }) }
+  catch (e) { if (e && e.code === "quota_exceeded") toast("The grove is full, so your tree could not be saved."); else if (e && e.code === "invalid_argument") toast("You can view this grove, but not plant in it. Ask for Contributor access.") }
+  writing = false; if (dirty) flush();
+}
+async function names(ids) { if (!users || !ids.length) return {}; try { return await users.profiles(ids) } catch (e) { return {} } }
+function receivedBy(owner) { const out = [];
+  Object.entries(gifts).forEach(([from, g]) => { const t = g && g.to && g.to[owner]; if (t && from !== owner) out.push({ from, ...t }) });
+  return out }
+async function renderGrove() {
+  const ids = Object.keys(trees).filter(id => trees[id] && trees[id].state);
+  if (myId && !ids.includes(myId) && loadedMine) ids.unshift(myId);
+  const ps = await names(ids);
+  const order = ids.sort((a, b) => (a === myId ? -1 : b === myId ? 1 : 0));
+  $("grovemeta").textContent = !db ? "Sign in on claude.ai to share your tree with friends." :
+    order.length <= 1 ? "Only your tree so far. Share this page with friends so they can plant theirs." : `${order.length} trees`;
+  $("grovelist").innerHTML = "";
+  order.forEach(id => { const t = id === myId ? { name: myName, state: mine } : trees[id], st = t.state, b = balanceOf(st);
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "gtree" + ((visiting ? visiting === id : id === myId) ? " on" : "");
+    const img = document.createElement("img"); img.alt = ""; img.src = (ps[id] && ps[id].avatarUrl) || ""; if (!img.src) img.hidden = true;
+    const nm = document.createElement("b"); nm.textContent = id === myId ? "You" : ((ps[id] && ps[id].name) || "A friend");
+    const meta = document.createElement("span"); meta.textContent = `${t.name || "Bonsai"} · ${st.streakDays} day streak · ${b.score}% balance`;
+    btn.append(img, nm, meta); btn.onclick = () => id === myId ? goHome() : visit(id); $("grovelist").appendChild(btn) });
+  renderGifts(ps); buildGrove3D(order, ps);
+}
+async function renderGifts(ps) {
+  const owner = visiting || myId; if (!owner) { $("gifts").hidden = true; return }
+  const got = receivedBy(owner).filter(g => g.water === today() || g.note).sort((a, b) => (b.noteAt || 0) - (a.noteAt || 0));
+  if (!got.length) { $("gifts").hidden = true; return }
+  const p2 = ps || await names(got.map(g => g.from));
+  $("gifts").hidden = false; $("gifts").querySelector("h2").textContent = visiting ? "Notes on this tree" : "From friends";
+  $("giftlist").innerHTML = "";
+  got.slice(0, 8).forEach(g => { const row = document.createElement("div"); row.className = "gift";
+    const img = document.createElement("img"); img.alt = ""; img.src = (p2[g.from] && p2[g.from].avatarUrl) || ""; if (!img.src) img.hidden = true;
+    const box = document.createElement("div"); const p = document.createElement("p"); const sm = document.createElement("small");
+    const who = (g.from === myId ? "You" : (p2[g.from] && p2[g.from].name)) || "A friend";
+    p.textContent = g.note ? g.note : "Watered the tree."; sm.textContent = who + (g.water === today() ? " · watered today" : "");
+    box.append(p, sm); row.append(img, box); $("giftlist").appendChild(row) });
+}
+// friends' bonsai on the islands around yours
+function buildGrove3D(order, ps) {
+  groveIslands.forEach(g => { scene.remove(g); far.splice(far.indexOf(g), 1) }); groveIslands.length = 0;
+  far.forEach(g => g.visible = true);
+  const others = order.filter(id => id !== (visiting || myId));
+  if (visiting && myId && loadedMine) others.unshift(myId);
+  others.slice(0, SLOTS.length).forEach((id, i) => {
+    const st = id === myId ? mine : trees[id].state, [x, y, z] = SLOTS[i];
+    if (far[i] && !groveIslands.includes(far[i])) far[i].visible = false;
+    const g = new THREE.Group();
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.2, .55, 10), flat(0x84bb60)); top.position.y = -.27;
+    const bot = new THREE.Mesh(new THREE.ConeGeometry(4, 3.6, 10), flat(0xa06c48)); bot.rotation.x = Math.PI; bot.position.y = -2.3;
+    const r = buildCore(st, true), fallen = toppled(st);
+    const ax = new THREE.Vector3(r.b.z, 0, -r.b.x); if (ax.lengthSq() > 1e-6) r.tree.quaternion.setFromAxisAngle(ax.normalize(), fallen ? 1.3 : Math.min(.4, r.b.pull * .9));
+    g.add(top, bot, r.tree); g.scale.setScalar(.36); g.position.set(x, y, z); g.lookAt(0, y, 0);
+    g.userData = { y, ph: i * 1.7, id, label: id === myId ? "Your tree" : ((ps[id] && ps[id].name) || "A friend") };
+    scene.add(g); groveIslands.push(g); far.push(g);
+  });
+  renderTags();
+}
+function visit(id) {
+  if (!trees[id] || sim) return;
+  if (!visiting) mine = state;
+  visiting = id; state = clone(trees[id].state); lean.ang = 0;
+  $("panel").classList.add("readonly"); $("visit").hidden = false; $("plant").hidden = true;
+  const nm = trees[id].name || "Bonsai";
+  names([id]).then(ps => { const who = (ps[id] && ps[id].name) || "A friend";
+    $("visitname").textContent = `${who}'s ${nm}`; $("maintitle").textContent = nm; });
+  const mineToday = gifts[myId] && gifts[myId].to && gifts[myId].to[id];
+  $("water").disabled = !!(mineToday && mineToday.water === today()); $("water").textContent = $("water").disabled ? "Watered today" : "Water their tree";
+  $("visitmeta").textContent = "You're visiting. You can water this tree once a day and leave a note.";
+  renderStats(); renderList(); build(); renderGrove(); window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function goHome() {
+  if (!visiting) return; visiting = null; state = mine; lean.ang = 0;
+  $("panel").classList.remove("readonly"); $("visit").hidden = true; $("maintitle").textContent = "Life Tree";
+  renderStats(); renderList(); build(); renderGrove();
+}
+async function giveGift(patch) {
+  if (!db || !myId || !visiting) return;
+  const cur = clone((gifts[myId] && gifts[myId].to) || {}); cur[visiting] = Object.assign(cur[visiting] || {}, patch);
+  try { await db.doc("gifts/" + myId).set({ to: cur }); return true } catch (e) { toast("That didn't go through. You may only be able to view this grove."); return false }
+}
+function rain() { for (let i = 0; i < 60; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(.05, 5, 4), new THREE.MeshBasicMaterial({ color: 0x6fb8ff, transparent: true }));
+  const a = Math.random() * 6.28, r = Math.random() * 3; m.position.set(Math.cos(a) * r, 6 + Math.random() * 3, Math.sin(a) * r);
+  m.userData = { vy: -4 - Math.random() * 2, spin: 0, sway: 0, kind: "leaf" }; world.add(m); parts.push(m) } }
+$("water").addEventListener("click", async () => { if (await giveGift({ water: today() })) { rain(); $("water").disabled = true; $("water").textContent = "Watered today"; toast("You watered their tree.") } });
+$("noteform").addEventListener("submit", async e => { e.preventDefault(); const n = $("notetext").value.trim().slice(0, 80); if (!n) return;
+  if (await giveGift({ note: n, noteAt: Date.now() })) { $("notetext").value = ""; toast("Note left on their tree.") } });
+$("back").addEventListener("click", goHome);
+$("plantform").addEventListener("submit", e => { e.preventDefault(); const how = (e.submitter && e.submitter.dataset.start) || "fresh";
+  myName = $("treename").value.trim().slice(0, 24) || "My bonsai";
+  state = mine = how === "example" ? EXAMPLE() : freshTree(); loadedMine = true; $("plant").hidden = true;
+  refresh(); saveRemote(true); renderGrove(); toast(how === "example" ? "Planted, starting from the example." : "Planted. Add a habit to grow your first sub-branch.") });
+async function connect() {
+  if (!window.claude || !window.claude.use) { renderGrove(); return }
+  let gotUser = null, gotDb = null;
+  try { [gotUser, gotDb] = await Promise.all([claude.use("user"), claude.use("db")]) } catch (e) {}
+  users = gotUser; myId = users ? await users.id() : null;
+  if (!gotDb || !myId) { $("footnote").textContent = "Your tree is kept in this browser. Open this page on claude.ai, signed in, to share it with friends."; renderGrove(); return }
+  db = gotDb;
+  const slow = setTimeout(() => { if (!loadedMine) $("grovemeta").textContent = "The grove can't be reached yet. Your tree still works here." }, 10000);
+  db.collection("trees").onSnapshot(snap => {
+    trees = {}; snap.docs.forEach(d => { const v = d.data(); if (v && v.state && Array.isArray(v.state.habits)) trees[d.id] = v });
+    if (!snap.metadata.fromCache) clearTimeout(slow);
+    if (!loadedMine) {
+      if (trees[myId]) { mine = clone(trees[myId].state); myName = trees[myId].name || myName; loadedMine = true; if (!visiting) { state = mine; lean.ang = 0; renderStats(); renderList(); build() } }
+      else if (!snap.metadata.fromCache) { $("plant").hidden = false }
+    }
+    if (visiting && trees[visiting]) { state = clone(trees[visiting].state); renderStats(); renderList(); build() }
+    renderGrove();
+  }, () => { clearTimeout(slow); $("grovemeta").textContent = "The grove isn't available right now." });
+  db.collection("gifts").onSnapshot(snap => { gifts = {}; snap.docs.forEach(d => { gifts[d.id] = d.data() }); renderGifts() }, () => {});
+}
+
+// ---------- loop ----------
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.position.setLength(w / h < .9 ? 25 : 21.5); camera.updateProjectionMatrix(); renderStats() }
+new ResizeObserver(resize).observe(stage);
+const clock = new THREE.Clock(); let t0 = 0;
+function loop() {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  if (still) lean.ang = lean.target;
+  else if (lean.fallen && lean.ang < lean.target) {
+    lean.vel += (2.5 + 9 * Math.sin(lean.ang)) * dt; lean.ang += lean.vel * dt;
+    if (lean.ang >= lean.target) { lean.ang = lean.target; lean.vel = Math.abs(lean.vel) > 1 ? -lean.vel * .25 : 0; for (let k = 0; k < 20; k++) dropLeaf(true) }
+  } else if (lean.fallen && lean.vel < 0) { lean.vel += 9 * dt; lean.ang += lean.vel * dt }
+  else { lean.vel = 0; lean.ang += (lean.target - lean.ang) * (1 - Math.pow(.02, dt)) }
+  if (tree) { tree.quaternion.setFromAxisAngle(lean.axis, lean.ang);
+    if (!still && !lean.fallen) tree.rotateOnAxis(new THREE.Vector3(0, 0, 1), Math.sin(t * .8) * .006);
+    growPulse = Math.max(0, growPulse - dt * .8); tree.scale.setScalar(1 + Math.sin(growPulse * Math.PI) * .05) }
+  if (!still) {
+    world.position.y = Math.sin(t * .6) * .08;
+    clouds.forEach(c => { const u = c.userData; u.a += u.s * dt; c.position.set(Math.cos(u.a) * u.r, u.y, Math.sin(u.a) * u.r); c.lookAt(0, u.y, 0) });
+    far.forEach(g => { g.position.y = g.userData.y + Math.sin(t * .5 + g.userData.ph) * .25 });
+    flies.forEach(f => { const u = f.userData; f.position.set(Math.cos(u.a + t * u.s) * u.r, u.y + Math.sin(t * 1.7 + u.a) * .3 + world.position.y, Math.sin(u.a + t * u.s) * u.r); f.scale.setScalar(.6 + .4 * Math.sin(t * 4 + u.a)) });
+    if (t - t0 > .35) { t0 = t; dropLeaf() }
+  } else clouds.forEach(c => { const u = c.userData; c.position.set(Math.cos(u.a) * u.r, u.y, Math.sin(u.a) * u.r); c.lookAt(0, u.y, 0) });
+  for (let i = parts.length - 1; i >= 0; i--) { const m = parts[i], u = m.userData;
+    if (u.kind === "spark") { u.life += dt; m.position.y += u.vy * dt; m.rotation.y += 3 * dt; m.material.opacity = Math.max(0, 1 - u.life / 1.6);
+      if (u.life > 1.6) { world.remove(m); parts.splice(i, 1) } continue }
+    m.position.y += u.vy * dt; m.position.x += Math.sin(t * 2 + u.sway) * .4 * dt; m.rotation.x += u.spin * dt; m.rotation.z += u.spin * .7 * dt;
+    if (m.position.y < .05) { m.position.y = .05; u.vy = 0; u.spin = 0; u.life = (u.life || 0) + dt; m.material.opacity = Math.max(0, 1 - u.life / 3);
+      if (u.life > 3) { world.remove(m); m.material.dispose(); parts.splice(i, 1) } } }
+  controls.update(); renderer.render(scene, camera); if (tree) placeTags(); requestAnimationFrame(loop);
+}
+const namesBtn = $("names");
+function syncNames() { namesBtn.textContent = showHabits ? "Habit names on" : "Habit names off"; namesBtn.setAttribute("aria-pressed", showHabits) }
+namesBtn.addEventListener("click", () => { showHabits = !showHabits; try { localStorage.setItem("lifetree-names", showHabits ? "habits" : "areas") } catch (e) {} syncNames(); renderTags() });
+syncNames();
+applyTheme(); resize(); renderList(); build(); lean.ang = lean.target; loop(); connect();
+}
+</script>

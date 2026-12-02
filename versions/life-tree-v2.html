@@ -1,0 +1,303 @@
+<meta charset="utf-8">
+<title>Life Tree</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday: a calm daily ritual, a little playful
+   IDEA a bonsai on a floating island: you tend it, it shows how you tend yourself
+   PICTURE the 3D tree itself, large, leaning when life is lopsided, leaves browning when a habit slips
+   COLOUR sky blue ground, leaf green leads, bark brown supports, autumn amber marks what needs care
+   TYPE Fredoka (rounded, soft display) + Nunito
+   LAYOUT laptop: tree 60% left, habit panel right; phone: title, tree, stats, habits */
+:root{color-scheme:light dark;
+--sky:light-dark(#bfe3f2,#0f2230);--sky2:light-dark(#eef8e8,#16313a);
+--bg:light-dark(#f3f8ef,#0e1a1f);--card:light-dark(#ffffff,#152a31);--line:light-dark(#d5e4d2,#24414a);
+--ink:light-dark(#1d2b22,#e5efe6);--muted:light-dark(#5b6d60,#9db3a4);
+--leaf:light-dark(#3f8f4e,#6cc27c);--bark:light-dark(#8a5a3c,#c08a66);--warn:light-dark(#c2741f,#f0a850);--bad:light-dark(#9a4b2a,#e08a62)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0;min-height:100%}
+.stage{position:relative;overflow:hidden;background:linear-gradient(var(--sky),var(--sky2));min-height:560px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.title{position:absolute;left:max(4vw,16px,env(safe-area-inset-left,0px));top:24px;z-index:2;pointer-events:none}
+h1{font:600 clamp(34px,4.4vw,52px)/1.05 Fredoka,Nunito,sans-serif;letter-spacing:-.02em;margin:0;color:var(--ink)}
+.title p{margin:6px 0 0;color:var(--muted);max-width:26ch}
+.tag{position:absolute;z-index:2;transform:translate(-50%,-130%);font:600 13px/1 Nunito,sans-serif;background:var(--card);color:var(--ink);padding:5px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;pointer-events:none}
+.fell{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:3;font:600 clamp(20px,2.6vw,28px)/1.2 Fredoka,sans-serif;background:var(--card);color:var(--bad);border:1.5px solid var(--bad);padding:10px 18px;border-radius:999px;white-space:nowrap}
+.hint{position:absolute;right:16px;bottom:12px;z-index:2;font-size:13px;color:var(--muted)}
+.panel{padding:24px max(4vw,16px,env(safe-area-inset-right,0px)) 32px 24px;display:grid;gap:18px;align-content:start}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font:600 30px/1.1 Fredoka,sans-serif;white-space:nowrap}
+.stat span{font-size:13px;color:var(--muted)}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;border-radius:9px;background:var(--leaf);transition:width .4s}
+.verdict{margin:0;font-weight:600}
+.list{display:grid;gap:10px}
+.habit{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.habit .dot{width:14px;height:14px;border-radius:50%}
+.habit .name{font-weight:700}
+.habit .meta{font-size:13px;color:var(--muted);white-space:nowrap}
+.days{grid-column:2/4;display:flex;gap:3px}
+.days i{flex:1;height:8px;border-radius:3px;background:var(--line)}
+.days i.on{background:var(--leaf)}
+.days i.today{outline:2px solid var(--ink);outline-offset:1px}
+.row{grid-column:1/4;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+.row label{display:flex;gap:8px;align-items:center}
+input[type=range]{accent-color:var(--bark);width:120px}
+.done{appearance:none;width:22px;height:22px;border:2px solid var(--leaf);border-radius:7px;cursor:pointer;display:grid;place-content:center}
+.done:checked{background:var(--leaf)}
+.done:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.del{margin-left:auto;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:6px}
+.del:hover{color:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+button.main,button.ghost{font:600 15px Nunito,sans-serif;border-radius:999px;padding:11px 18px;cursor:pointer;min-height:44px}
+button.main{background:var(--leaf);color:#fff;border:0}
+button.ghost{background:none;color:var(--ink);border:1.5px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+form.add{display:flex;gap:8px}
+form.add input{flex:1;font:16px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.note{font-size:13px;color:var(--muted);margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{min-height:62svh}.panel{padding:20px max(5vw,16px)}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+
+<div class="wrap">
+  <section class="stage" id="stage" aria-label="3D tree showing how balanced your habits are">
+    <div class="title"><h1>Life Tree</h1><p>Grows with your streak. Each branch is a habit.</p></div>
+    <div id="tags"></div>
+    <div class="fell" id="fell" hidden>The tree has fallen over</div>
+    <div class="hint">Drag to turn the tree</div>
+  </section>
+  <section class="panel">
+    <div class="stats">
+      <div class="stat"><b id="streak">0</b><span>day streak</span></div>
+      <div class="stat"><b id="balance">0%</b><span>balance</span><div class="meter"><i id="balbar"></i></div></div>
+      <div class="stat"><b id="health">0%</b><span>leaf health, 7 days</span><div class="meter"><i id="healthbar"></i></div></div>
+    </div>
+    <p class="verdict" id="verdict"></p>
+    <div class="legend"><span><i style="background:#4f9d5a"></i>kept up</span><span><i style="background:#c9b54a"></i>slipping</span><span><i style="background:#b0682f"></i>neglected</span><span><i style="background:#8a5a3c"></i>branch size = weight in your week</span></div>
+    <div class="list" id="list"></div>
+    <form class="add" id="add"><input id="newname" placeholder="New habit, e.g. Journaling" maxlength="28" aria-label="New habit name"><button class="ghost" type="submit">Add</button></form>
+    <div class="actions"><button class="main" id="endday" type="button">End the day</button><button class="ghost" id="reset" type="button">Reset example</button></div>
+    <p class="note">Tick what you did today, then end the day. The habits shown are an example; changes stay in this browser only.</p>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const DAYS = 14;
+const pat = s => s.split("").map(c => c === "1");
+const EXAMPLE = () => ({ day: 41, streakDays: 23, habits: [
+  { id: 1, name: "Work", weight: 9, hist: pat("11111111111111"), today: true },
+  { id: 2, name: "Sleep", weight: 6, hist: pat("11011111110111"), today: false },
+  { id: 3, name: "Exercise", weight: 4, hist: pat("10101101001101"), today: true },
+  { id: 4, name: "Friends", weight: 3, hist: pat("10000100000100"), today: false },
+  { id: 5, name: "Reading", weight: 3, hist: pat("01111011111011"), today: false },
+  { id: 6, name: "Mindfulness", weight: 2, hist: pat("00100000000001"), today: false }
+] });
+let state;
+try { state = JSON.parse(localStorage.getItem("lifetree")) } catch (e) {}
+if (!state || !Array.isArray(state.habits)) state = EXAMPLE();
+const save = () => { try { localStorage.setItem("lifetree", JSON.stringify(state)) } catch (e) {} };
+
+// how well a habit is kept: last 7 days, recent days count more
+const health = h => { const r = h.hist.slice(-7); let s = 0, w = 0; r.forEach((d, i) => { const k = 1 + i / 6; s += d ? k : 0; w += k }); return w ? s / w : 0 };
+const ownStreak = h => { let n = 0; for (let i = h.hist.length - 1; i >= 0 && h.hist[i]; i--) n++; return n };
+const lerp = (a, b, t) => a + (b - a) * t;
+const C = { good: new THREE.Color("#4f9d5a"), mid: new THREE.Color("#c9b54a"), poor: new THREE.Color("#b0682f"), dead: new THREE.Color("#6e4a2e") };
+const leafColour = v => v > .6 ? C.mid.clone().lerp(C.good, (v - .6) / .4) : v > .3 ? C.poor.clone().lerp(C.mid, (v - .3) / .3) : C.dead.clone().lerp(C.poor, v / .3);
+
+// balance: each branch pulls the crown towards its side in proportion to its weight
+function balanceOf() {
+  const hs = state.habits; let x = 0, z = 0, tot = 0;
+  hs.forEach((h, i) => { const a = i * 2.39996; x += Math.cos(a) * h.weight; z += Math.sin(a) * h.weight; tot += h.weight });
+  const pull = tot ? Math.hypot(x, z) / tot : 0;
+  return { x, z, pull, score: Math.max(0, Math.round(100 * (1 - pull * 1.6))) };
+}
+
+// ---------- scene ----------
+const stage = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(36, 1, .1, 100);
+camera.position.set(12, 7.6, 15.5);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.9, 0); controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 9; controls.maxDistance = 24; controls.maxPolarAngle = 1.45;
+scene.add(new THREE.HemisphereLight(0xeaf6ff, 0x5d7a4a, .85));
+const sun = new THREE.DirectionalLight(0xfff2dc, .85); sun.position.set(6, 11, 5); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 }); scene.add(sun);
+const flat = c => new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: .9 });
+// floating island: grassy top, earthy underside
+const island = new THREE.Group();
+const top = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4, .5, 9), flat(0x7db35c)); top.position.y = -.25; top.receiveShadow = true;
+const under = new THREE.Mesh(new THREE.ConeGeometry(4, 2.8, 9), flat(0x9a6b4a)); under.rotation.x = Math.PI; under.position.y = -1.9;
+island.add(top, under); scene.add(island);
+for (let i = 0; i < 7; i++) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(.18 + (i % 3) * .08), flat(0xa7b0a0)); const a = i * 0.9 + .4; r.position.set(Math.cos(a) * (2.6 + i % 2), .02, Math.sin(a) * (2.6 + i % 2)); r.castShadow = true; scene.add(r) }
+
+let tree = null, tipInfo = [], lean = { axis: new THREE.Vector3(1, 0, 0), ang: 0, vel: 0, target: 0, fallen: false };
+const falling = [];
+function seeded(seed) { let s = seed * 9973 % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647 }
+function limb(a, b, r0, r1, mat) {
+  const d = new THREE.Vector3().subVectors(b, a), len = d.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 6), mat);
+  m.position.copy(a).addScaledVector(d, .5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  m.castShadow = true; return m;
+}
+function build() {
+  if (tree) scene.remove(tree);
+  tree = new THREE.Group(); tipInfo = [];
+  const bark = flat(0x8a5a3c), hs = state.habits, n = hs.length;
+  const grow = Math.min(state.streakDays, 60) / 60;
+  const H = 2.4 + 2.4 * grow, R = .22 + .2 * grow;
+  const base = new THREE.Vector3(0, 0, 0), crown = new THREE.Vector3(0, H, 0);
+  tree.add(limb(base, crown, R, R * .55, bark));
+  const roots = new THREE.Mesh(new THREE.ConeGeometry(R * 2.2, .5, 6), bark); roots.position.y = .25; tree.add(roots);
+  const maxW = Math.max(10, ...hs.map(h => h.weight));
+  hs.forEach((h, i) => {
+    const rnd = seeded(h.id * 31 + 7), size = h.weight / maxW, v = health(h);
+    const a = i * 2.39996, y = H * (0.5 + 0.48 * (n > 1 ? i / (n - 1) : .5));
+    const start = new THREE.Vector3(0, y, 0);
+    const out = new THREE.Vector3(Math.cos(a), .75 - .25 * size, Math.sin(a)).normalize();
+    const len = .9 + 2.1 * size, tip = start.clone().addScaledVector(out, len);
+    const r0 = .06 + .12 * size;
+    tree.add(limb(start, tip, r0, r0 * .5, bark));
+    // twigs fork from the branch: more twigs as the habit's own streak grows
+    const forks = 1 + Math.min(3, Math.floor(ownStreak(h) / 3));
+    const tips = [tip];
+    for (let k = 0; k < forks; k++) {
+      const p = start.clone().addScaledVector(out, len * (.55 + .4 * rnd()));
+      const dir = out.clone().add(new THREE.Vector3(rnd() - .5, .6 + rnd() * .5, rnd() - .5)).normalize();
+      const t = p.clone().addScaledVector(dir, .45 + .6 * size * rnd() + .2);
+      tree.add(limb(p, t, r0 * .5, r0 * .25, bark)); tips.push(t);
+    }
+    // leaf puffs: size from the branch's weight, colour and fullness from how well it's kept
+    const col = leafColour(v);
+    tips.forEach((t, k) => {
+      const puff = new THREE.Mesh(new THREE.IcosahedronGeometry((.42 + .55 * size) * (k ? .7 : 1) * (.55 + .45 * v), 1),
+        flat(col.clone().offsetHSL((rnd() - .5) * .03, 0, (rnd() - .5) * .06)));
+      puff.position.copy(t); puff.rotation.set(rnd() * 3, rnd() * 3, 0); puff.castShadow = true; tree.add(puff);
+    });
+    tipInfo.push({ h, at: tip.clone().add(new THREE.Vector3(0, .5 + .5 * size, 0)), v, tips, col });
+  });
+  // lean towards the heavy side: tilt about the axis across the imbalance; at 0% balance it falls over
+  const b = balanceOf(), fallen = state.habits.length > 0 && b.score === 0;
+  const axis = new THREE.Vector3(b.z, 0, -b.x); if (axis.lengthSq() > 1e-6) lean.axis.copy(axis.normalize());
+  if (fallen && !lean.fallen) lean.vel = 0;
+  lean.fallen = fallen;
+  lean.target = fallen ? 1.3 : Math.min(.4, b.pull * .9);
+  tree.quaternion.setFromAxisAngle(lean.axis, lean.ang);
+  scene.add(tree);
+  renderTags();
+}
+
+// falling leaves from habits that are slipping
+const leafGeo = new THREE.PlaneGeometry(.16, .1);
+function dropLeaf(any) {
+  const slipping = any ? tipInfo : tipInfo.filter(t => t.v < .45); if (!slipping.length || falling.length > 60) return;
+  const t = slipping[Math.floor(Math.random() * slipping.length)];
+  const src = t.tips[Math.floor(Math.random() * t.tips.length)].clone().applyQuaternion(tree.quaternion);
+  const m = new THREE.Mesh(leafGeo, new THREE.MeshStandardMaterial({ color: t.col, side: THREE.DoubleSide, flatShading: true }));
+  m.position.copy(src).add(new THREE.Vector3((Math.random() - .5) * .6, -.3, (Math.random() - .5) * .6));
+  m.userData = { vy: -.6 - Math.random() * .3, spin: Math.random() * 4, sway: Math.random() * 6 };
+  scene.add(m); falling.push(m);
+}
+
+// ---------- labels over the 3D view ----------
+const tagsEl = document.getElementById("tags");
+function renderTags() { tagsEl.innerHTML = ""; tipInfo.forEach(t => { const d = document.createElement("div"); d.className = "tag"; d.textContent = t.h.name; tagsEl.appendChild(d); t.el = d }) }
+const v3 = new THREE.Vector3();
+function placeTags() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  tipInfo.forEach(t => { v3.copy(t.at).applyQuaternion(tree.quaternion).project(camera);
+    t.el.style.left = ((v3.x + 1) / 2 * w) + "px"; t.el.style.top = ((1 - v3.y) / 2 * h) + "px"; t.el.hidden = v3.z > 1 });
+}
+
+// ---------- panel ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function renderPanel() { renderStats(); renderList() }
+function renderStats() {
+  const hs = state.habits, b = balanceOf();
+  const avg = hs.length ? hs.reduce((s, h) => s + health(h), 0) / hs.length : 0;
+  $("streak").textContent = state.streakDays;
+  $("balance").textContent = b.score + "%"; $("balbar").style.width = b.score + "%";
+  $("balbar").style.background = b.score > 70 ? "var(--leaf)" : b.score > 45 ? "var(--warn)" : "var(--bad)";
+  $("health").textContent = Math.round(avg * 100) + "%"; $("healthbar").style.width = Math.round(avg * 100) + "%";
+  const heavy = hs.slice().sort((p, q) => q.weight - p.weight)[0];
+  const weak = hs.slice().sort((p, q) => health(p) - health(q))[0];
+  $("verdict").textContent = !hs.length ? "Add a habit to grow your first branch." :
+    (b.score === 0 ? (hs.length === 1 ? `One branch alone pulls the tree over: add other habits to stand it back up. ` :
+      `The tree has fallen: ${heavy.name} carries ${Math.round(100 * heavy.weight / hs.reduce((s, h) => s + h.weight, 0))}% of the weight. Lower it, or give the other branches more, to stand it back up. `) :
+     b.score < 75 ? `The tree leans towards ${heavy.name}: it carries ${Math.round(100 * heavy.weight / hs.reduce((s, h) => s + h.weight, 0))}% of the weight. ` : "The tree stands nearly upright. ") +
+    (health(weak) < .45 ? `${weak.name} is losing its leaves.` : "All branches are in leaf.");
+  $("fell").hidden = !(hs.length && b.score === 0);
+}
+function renderList() {
+  const hs = state.habits;
+  $("list").innerHTML = hs.map(h => { const v = health(h);
+    return `<div class="habit" data-id="${h.id}">
+      <span class="dot" style="background:#${leafColour(v).getHexString()}"></span>
+      <span class="name">${esc(h.name)}</span>
+      <span class="meta">${Math.round(v * 100)}% · ${ownStreak(h)} day streak</span>
+      <div class="days" aria-label="last ${DAYS} days">${h.hist.map(d => `<i class="${d ? "on" : ""}"></i>`).join("")}<i class="today ${h.today ? "on" : ""}" title="today"></i></div>
+      <div class="row">
+        <label><input type="checkbox" class="done" id="done-${h.id}" ${h.today ? "checked" : ""}> Done today</label>
+        <label>Weight <input type="range" id="w-${h.id}" min="1" max="10" value="${h.weight}" aria-label="${esc(h.name)} weight"></label>
+        <button class="del" type="button" aria-label="Remove ${esc(h.name)}">Remove</button>
+      </div></div>` }).join("");
+}
+function refresh() { save(); renderPanel(); build() }
+$("list").addEventListener("change", e => { const id = +e.target.closest(".habit").dataset.id, h = state.habits.find(x => x.id === id);
+  if (e.target.classList.contains("done")) h.today = e.target.checked; refresh() });
+$("list").addEventListener("input", e => { if (e.target.type !== "range") return;
+  const h = state.habits.find(x => x.id === +e.target.closest(".habit").dataset.id); h.weight = +e.target.value; save(); build(); renderStats() });
+$("list").addEventListener("click", e => { if (!e.target.classList.contains("del")) return;
+  const id = +e.target.closest(".habit").dataset.id; state.habits = state.habits.filter(h => h.id !== id); refresh() });
+$("add").addEventListener("submit", e => { e.preventDefault(); const name = $("newname").value.trim(); if (!name) return;
+  const id = Math.max(0, ...state.habits.map(h => h.id)) + 1;
+  state.habits.push({ id, name, weight: 3, hist: Array(DAYS).fill(false), today: false }); $("newname").value = ""; refresh() });
+$("endday").addEventListener("click", () => {
+  const hs = state.habits, done = hs.filter(h => h.today).length;
+  state.streakDays = hs.length && done / hs.length >= .5 ? state.streakDays + 1 : 0;   // a good day: at least half your habits
+  hs.forEach(h => { h.hist.push(h.today); if (h.hist.length > DAYS) h.hist.shift(); h.today = false }); state.day++; refresh() });
+$("reset").addEventListener("click", () => { state = EXAMPLE(); refresh() });
+
+// ---------- loop ----------
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix() }
+new ResizeObserver(resize).observe(stage);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clock = new THREE.Clock(); let t0 = 0;
+function loop() {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  if (still) lean.ang = lean.target;
+  else if (lean.fallen && lean.ang < lean.target) {
+    // topple: gravity speeds the fall the further it leans, then a small bounce on the ground
+    lean.vel += (2.5 + 9 * Math.sin(lean.ang)) * dt; lean.ang += lean.vel * dt;
+    if (lean.ang >= lean.target) { lean.ang = lean.target; lean.vel = Math.abs(lean.vel) > 1 ? -lean.vel * .25 : 0; for (let k = 0; k < 18; k++) dropLeaf(true) }
+  } else if (lean.fallen && lean.vel < 0) { lean.vel += 9 * dt; lean.ang += lean.vel * dt }
+  else { lean.vel = 0; lean.ang += (lean.target - lean.ang) * (1 - Math.pow(.02, dt)) }
+  if (tree) { tree.quaternion.setFromAxisAngle(lean.axis, lean.ang); if (!still && !lean.fallen) tree.rotateOnAxis(new THREE.Vector3(0, 0, 1), Math.sin(t * .8) * .006) }
+  if (!still && t - t0 > .35) { t0 = t; dropLeaf() }
+  for (let i = falling.length - 1; i >= 0; i--) { const m = falling[i], u = m.userData;
+    m.position.y += u.vy * dt; m.position.x += Math.sin(t * 2 + u.sway) * .4 * dt; m.rotation.x += u.spin * dt; m.rotation.z += u.spin * .7 * dt;
+    if (m.position.y < .05) { m.position.y = .05; u.vy = 0; u.spin = 0; u.life = (u.life || 0) + dt; m.material.opacity = 1 - u.life / 3; m.material.transparent = true;
+      if (u.life > 3) { scene.remove(m); m.material.dispose(); falling.splice(i, 1) } } }
+  controls.update(); renderer.render(scene, camera); if (tree) placeTags(); requestAnimationFrame(loop);
+}
+resize(); renderPanel(); build(); lean.ang = lean.target; loop();
+}
+</script>
